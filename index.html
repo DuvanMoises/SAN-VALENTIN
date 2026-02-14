@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>San Valentín</title>
+
+<style>
+html,body{
+    margin:0;
+    height:100%;
+}
+
+body{
+    overflow:hidden;
+    background: linear-gradient(135deg,#2b0033,#5c0066,#99004d);
+    font-family:Arial, sans-serif;
+}
+
+/* corazones */
+.heart{
+    position:absolute;
+    width:40px;
+    height:40px;
+    background:#ff3366;
+    transform:rotate(45deg);
+    bottom:-60px;
+    cursor:pointer;
+    animation:subir linear forwards, brillo 2s infinite;
+}
+
+.heart::before,
+.heart::after{
+    content:"";
+    position:absolute;
+    width:40px;
+    height:40px;
+    background:#ff3366;
+    border-radius:50%;
+}
+
+.heart::before{ top:-20px; left:0;}
+.heart::after{ left:-20px; top:0;}
+
+@keyframes subir{
+    from{transform:translateY(0) rotate(45deg);}
+    to{transform:translateY(-120vh) rotate(45deg);}
+}
+
+@keyframes brillo{
+    0%,100%{box-shadow:0 0 10px #fff;}
+    50%{box-shadow:0 0 25px #fff;}
+}
+
+/* texto explosion */
+.textoExplosion{
+    position:absolute;
+    color:white;
+    font-size:24px;
+    font-weight:bold;
+    pointer-events:none;
+    animation:fade 2s forwards;
+    text-shadow:0 0 10px white;
+}
+
+@keyframes fade{
+    from{opacity:1;}
+    to{opacity:0; transform:scale(1.6);}
+}
+
+/* particulas */
+.particle{
+    position:absolute;
+    width:6px;
+    height:6px;
+    background:white;
+    border-radius:50%;
+    pointer-events:none;
+    animation:particula 1s forwards;
+}
+
+@keyframes particula{
+    to{
+        transform:translate(var(--x),var(--y));
+        opacity:0;
+    }
+}
+
+/* mensaje final */
+.finalMensaje{
+    position:absolute;
+    top:50%;
+    left:50%;
+    transform:translate(-50%,-50%);
+    font-size:46px;
+    color:white;
+    font-weight:bold;
+    text-align:center;
+    text-shadow:0 0 20px #fff;
+    animation:final 2s ease;
+}
+
+@keyframes final{
+    from{opacity:0; transform:translate(-50%,-50%) scale(0);}
+    to{opacity:1; transform:translate(-50%,-50%) scale(1);}
+}
+</style>
+</head>
+
+<body>
+
+<script>
+const frases=[
+"Te quiero 💖",
+"Eres mi todo 💕",
+"Mi corazón es tuyo ❤️",
+"Feliz San Valentín 🌹",
+"Junta Mi Mano con la tuya✨",
+"Contigo siempre 💘"
+];
+
+let contador=0;
+const maximo=10;
+
+function crearCorazon(){
+    if(contador>=maximo)return;
+
+    const heart=document.createElement("div");
+    heart.className="heart";
+    heart.style.left=Math.random()*window.innerWidth+"px";
+    heart.style.animationDuration=(5+Math.random()*4)+"s";
+
+    heart.onclick=function(e){
+        const x=e.clientX;
+        const y=e.clientY;
+
+        explosionTexto(x,y);
+        crearParticulas(x,y);
+        heart.remove();
+
+        contador++;
+        if(contador===maximo){
+            setTimeout(mostrarFinal,1500);
+        }
+    };
+
+    document.body.appendChild(heart);
+    setTimeout(()=>heart.remove(),9000);
+}
+
+function explosionTexto(x,y){
+    const t=document.createElement("div");
+    t.className="textoExplosion";
+    t.innerText=frases[Math.floor(Math.random()*frases.length)];
+    t.style.left=x+"px";
+    t.style.top=y+"px";
+    document.body.appendChild(t);
+    setTimeout(()=>t.remove(),2000);
+}
+
+function crearParticulas(x,y){
+    for(let i=0;i<12;i++){
+        const p=document.createElement("div");
+        p.className="particle";
+        p.style.left=x+"px";
+        p.style.top=y+"px";
+        p.style.setProperty('--x',(Math.random()*120-60)+"px");
+        p.style.setProperty('--y',(Math.random()*120-60)+"px");
+        document.body.appendChild(p);
+        setTimeout(()=>p.remove(),1000);
+    }
+}
+
+function mostrarFinal(){
+    const f=document.createElement("div");
+    f.className="finalMensaje";
+    f.innerHTML="Te quiero mucho mi Hachi 💖<br>Feliz San Valentín";
+    document.body.appendChild(f);
+}
+
+setInterval(crearCorazon,700);
+</script>
+
+</body>
+</html>
